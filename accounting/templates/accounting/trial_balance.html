@@ -1,0 +1,68 @@
+{% extends "accounting/base.html" %}
+
+{% block title %}Trial Balance | TechMart Accounting{% endblock %}
+{% block page_kicker %}Reports{% endblock %}
+{% block page_title %}Trial Balance{% endblock %}
+{% block page_subtitle %}Same data, presented like a real accounting report.{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'export_trial_balance' %}" class="btn btn-light-pill">Export CSV</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="text-secondary">Total Debit</div>
+      <div class="fs-2 fw-bold">{{ total_dr }}</div>
+      <div class="text-secondary small">Across all accounts</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="text-secondary">Total Credit</div>
+      <div class="fs-2 fw-bold">{{ total_cr }}</div>
+      <div class="text-secondary small">Across all accounts</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card {% if balanced %}success{% else %}danger{% endif %}">
+      <div class="text-secondary">Status</div>
+      <div class="fs-2 fw-bold">{% if balanced %}Balanced{% else %}Unbalanced{% endif %}</div>
+      <div class="text-secondary small">{% if balanced %}Ready for review{% else %}Needs correction{% endif %}</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-card p-4">
+  <div class="soft-table">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th class="text-end">Debit</th>
+          <th class="text-end">Credit</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for acc in accounts %}
+        <tr>
+          <td class="fw-semibold">{{ acc.code }}</td>
+          <td>{{ acc.name }}</td>
+          <td class="amount">{{ acc.total_debit|default:0 }}</td>
+          <td class="amount">{{ acc.total_credit|default:0 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="{% if balanced %}table-success{% else %}table-danger{% endif %}">
+          <th colspan="2">Totals</th>
+          <th class="text-end">{{ total_dr }}</th>
+          <th class="text-end">{{ total_cr }}</th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+{% endblock %}

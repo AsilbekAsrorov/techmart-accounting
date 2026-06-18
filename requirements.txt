@@ -1,0 +1,4 @@
+Django==6.0.4
+django-crispy-forms==2.6
+crispy-bootstrap5==2026.3
+django-tables2==3.0.0git config --global user.email "asrorovasilbek30@gmail.com"

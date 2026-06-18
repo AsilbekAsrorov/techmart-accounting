@@ -1,0 +1,68 @@
+{% extends "accounting/base.html" %}
+
+{% block title %}Chart of Accounts | TechMart Accounting{% endblock %}
+{% block page_kicker %}Dashboard Preview{% endblock %}
+{% block page_title %}Chart of Accounts{% endblock %}
+{% block page_subtitle %}Cleaner filters, color-coded types, and more scan-friendly rows.{% endblock %}
+
+{% block content %}
+<div class="section-card p-4">
+  <form method="get" class="d-flex flex-wrap align-items-center gap-3 mb-4">
+    <select name="type" class="form-select rounded-4" style="max-width: 260px;">
+      <option value="">All Types</option>
+      {% for code, label in types %}
+        <option value="{{ code }}" {% if request.GET.type == code %}selected{% endif %}>
+          {{ label }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-light-pill">
+      Filter
+    </button>
+  </form>
+
+  <div class="soft-table">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Type</th>
+          <th class="text-end">Balance</th>
+          <th class="text-end">Ledger</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for acc in accounts %}
+        <tr>
+          <td class="fw-semibold">{{ acc.code }}</td>
+          <td>{{ acc.name }}</td>
+          <td>
+            {% if acc.account_type == 'A' %}
+              <span class="badge-soft badge-asset">Asset</span>
+            {% elif acc.account_type == 'L' %}
+              <span class="badge-soft badge-liability">Liability</span>
+            {% elif acc.account_type == 'E' %}
+              <span class="badge-soft badge-equity">Equity</span>
+            {% elif acc.account_type == 'R' %}
+              <span class="badge-soft badge-revenue">Revenue</span>
+            {% elif acc.account_type == 'X' %}
+              <span class="badge-soft badge-expense">Expense</span>
+            {% endif %}
+          </td>
+          <td class="amount">{{ acc.balance|floatformat:2 }}</td>
+          <td class="text-end">
+            <a href="{% url 'account_ledger' acc.pk %}" class="btn btn-light-pill btn-sm">View Ledger</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center text-secondary py-4">No accounts found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

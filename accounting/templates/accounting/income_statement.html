@@ -1,0 +1,103 @@
+{% extends "accounting/base.html" %}
+
+{% block title %}Income Statement | TechMart Accounting{% endblock %}
+{% block page_kicker %}Reports{% endblock %}
+{% block page_title %}Income Statement{% endblock %}
+{% block page_subtitle %}A clearer view of revenue, expenses, and net income for the selected period.{% endblock %}
+
+{% block content %}
+<div class="section-card p-4 mb-4">
+  <form method="get" class="row g-3 align-items-end">
+    <div class="col-md-4">
+      <label for="date-from" class="form-label fw-semibold">From Date</label>
+      <input
+        type="date"
+        id="date-from"
+        name="from"
+        value="{{ date_from }}"
+        class="form-control rounded-4"
+      >
+    </div>
+
+    <div class="col-md-4">
+      <label for="date-to" class="form-label fw-semibold">To Date</label>
+      <input
+        type="date"
+        id="date-to"
+        name="to"
+        value="{{ date_to }}"
+        class="form-control rounded-4"
+      >
+    </div>
+
+    <div class="col-md-4">
+      <button type="submit" class="btn btn-dark-pill w-100">Calculate</button>
+    </div>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card success">
+      <div class="text-secondary">Revenue</div>
+      <div class="fs-2 fw-bold text-success">{{ revenue|floatformat:2 }}</div>
+      <div class="text-secondary small">Sales and operating income</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="stat-card warning">
+      <div class="text-secondary">Expenses</div>
+      <div class="fs-2 fw-bold text-warning-emphasis">{{ expense|floatformat:2 }}</div>
+      <div class="text-secondary small">Operating costs for this period</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="stat-card {% if net_income >= 0 %}success{% else %}danger{% endif %}">
+      <div class="text-secondary">Net Income</div>
+      <div class="fs-2 fw-bold {% if net_income >= 0 %}text-success{% else %}text-danger{% endif %}">
+        {{ net_income|floatformat:2 }}
+      </div>
+      <div class="text-secondary small">Revenue minus expenses</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-card p-4">
+  <div class="soft-table">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Section</th>
+          <th>Account</th>
+          <th class="text-end">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <span class="badge-soft badge-revenue">Revenue</span>
+          </td>
+          <td>Sales Revenue</td>
+          <td class="amount text-success">{{ revenue|floatformat:2 }}</td>
+        </tr>
+
+        <tr>
+          <td>
+            <span class="badge-soft badge-expense">Expenses</span>
+          </td>
+          <td>Operating Expenses</td>
+          <td class="amount text-danger">({{ expense|floatformat:2 }})</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="{% if net_income >= 0 %}table-success{% else %}table-danger{% endif %}">
+          <th colspan="2">Net Income</th>
+          <th class="text-end">{{ net_income|floatformat:2 }}</th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+{% endblock %}

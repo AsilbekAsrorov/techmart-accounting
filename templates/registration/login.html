@@ -1,0 +1,163 @@
+{% extends "accounting/base.html" %}
+
+{% block title %}Login | TechMart Accounting{% endblock %}
+
+{% block extra_css %}
+<style>
+  .password-wrap {
+    position: relative;
+  }
+
+  .password-wrap input {
+    padding-right: 3.4rem;
+  }
+
+  .password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    padding: 0;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  .password-toggle:hover {
+    color: #0f172a;
+  }
+
+  .password-toggle svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .hidden-icon {
+    display: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="col-12 col-md-7 col-lg-5 col-xl-4">
+    <div class="card-shell auth-card p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="brand-dot mx-auto mb-3">🏦</div>
+        <h2 class="fw-bold mb-1">Welcome back</h2>
+        <p class="text-secondary mb-0">Sign in to access the TechMart Accounting dashboard.</p>
+      </div>
+
+      {% if form.errors %}
+        <div class="alert alert-danger rounded-4">
+          Your username or password is incorrect. Try again.
+        </div>
+      {% endif %}
+
+      {% if next and user.is_authenticated %}
+        <div class="alert alert-warning rounded-4">
+          Your account does not have access to that page.
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label for="id_username">Username</label>
+          <input
+            type="text"
+            name="username"
+            id="id_username"
+            autocomplete="username"
+            autofocus
+            required
+            value="{{ form.username.value|default:'' }}"
+          >
+        </div>
+
+        <div class="mb-4">
+          <label for="id_password">Password</label>
+
+          <div class="password-wrap">
+            <input
+              type="password"
+              name="password"
+              id="id_password"
+              autocomplete="current-password"
+              required
+            >
+
+            <button
+              type="button"
+              id="togglePassword"
+              class="password-toggle"
+              aria-label="Show password"
+              aria-pressed="false"
+              title="Show password"
+            >
+              <!-- Closed eye: shown when password is hidden -->
+              <span id="eyeClosed">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C7 20 2.73 16.89 1 12c.92-2.6 2.69-4.78 5.06-6.32"></path>
+                  <path d="M10.58 10.58A2 2 0 0 0 12 14a2 2 0 0 0 1.42-.58"></path>
+                  <path d="M9.88 5.09A10.94 10.94 0 0 1 12 4c5 0 9.27 3.11 11 8a11.8 11.8 0 0 1-4.17 5.94"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </span>
+
+              <!-- Open eye: shown when password is visible -->
+              <span id="eyeOpen" class="hidden-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <button type="submit" class="btn btn-dark-pill w-100">Log in</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const passwordInput = document.getElementById("id_password");
+    const toggleButton = document.getElementById("togglePassword");
+    const eyeClosed = document.getElementById("eyeClosed");
+    const eyeOpen = document.getElementById("eyeOpen");
+
+    if (!passwordInput || !toggleButton) return;
+
+    toggleButton.addEventListener("click", function () {
+      const isHidden = passwordInput.type === "password";
+
+      passwordInput.type = isHidden ? "text" : "password";
+
+      eyeClosed.classList.toggle("hidden-icon", isHidden);
+      eyeOpen.classList.toggle("hidden-icon", !isHidden);
+
+      toggleButton.setAttribute("aria-pressed", isHidden ? "true" : "false");
+      toggleButton.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+      toggleButton.setAttribute("title", isHidden ? "Hide password" : "Show password");
+    });
+  })();
+</script>
+{% endblock %}

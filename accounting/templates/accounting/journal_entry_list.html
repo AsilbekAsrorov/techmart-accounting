@@ -1,0 +1,58 @@
+{% extends "accounting/base.html" %}
+
+{% block title %}Journal Entries | TechMart Accounting{% endblock %}
+{% block page_kicker %}Operations{% endblock %}
+{% block page_title %}Journal Entries{% endblock %}
+{% block page_subtitle %}Review entries, create new entries, and post only balanced items.{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'create_journal_entry' %}" class="btn btn-dark-pill">+ New Entry</a>
+{% endblock %}
+
+{% block content %}
+<div class="section-card p-4">
+  <div class="soft-table">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Reference</th>
+          <th>Posted</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in entries %}
+        <tr>
+          <td>{{ entry.date }}</td>
+          <td>{{ entry.description }}</td>
+          <td>{{ entry.reference|default:"—" }}</td>
+          <td>
+            {% if entry.is_posted %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">Posted</span>
+            {% else %}
+              <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-2">Unposted</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            {% if not entry.is_posted %}
+              <form method="post" action="{% url 'post_entry' entry.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success rounded-pill px-3">Post</button>
+              </form>
+            {% else %}
+              <span class="text-secondary">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center text-secondary py-4">No journal entries yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,348 @@
+{% extends "accounting/base.html" %}
+
+{% block title %}Create Journal Entry | TechMart Accounting{% endblock %}
+{% block page_kicker %}Operations{% endblock %}
+{% block page_title %}Create Journal Entry{% endblock %}
+{% block page_subtitle %}Record a balanced journal entry with a cleaner layout and live totals.{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'journal_entry_list' %}" class="btn btn-light-pill">← Back to Journal</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .field-label {
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: .45rem;
+    display: block;
+  }
+
+  .field-errors {
+    margin-top: .4rem;
+    font-size: .875rem;
+    color: #dc2626;
+  }
+
+  .delete-box {
+    display: none;
+  }
+
+  .line-remove-btn {
+    white-space: nowrap;
+  }
+
+  .summary-box {
+    border: 1px solid var(--tm-border);
+    border-radius: 20px;
+    background: #f8fafc;
+    padding: 1rem;
+  }
+
+  .summary-box strong {
+    display: block;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #64748b;
+    margin-bottom: .35rem;
+  }
+
+  .summary-box .summary-value {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-balanced {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+  }
+
+  .status-unbalanced {
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  .journal-note {
+    font-size: .92rem;
+    color: #64748b;
+  }
+
+  .table td > .field-errors {
+    margin-bottom: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="post" id="journalEntryForm" novalidate>
+  {% csrf_token %}
+  {{ formset.management_form }}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger rounded-4">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  {% if formset.non_form_errors %}
+    <div class="alert alert-danger rounded-4">
+      {{ formset.non_form_errors }}
+    </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-xl-8">
+      <div class="section-card p-4 mb-4">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="field-label" for="{{ form.date.id_for_label }}">Date</label>
+            {{ form.date }}
+            {% for error in form.date.errors %}
+              <div class="field-errors">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-md-6">
+            <label class="field-label" for="{{ form.reference.id_for_label }}">Reference</label>
+            {{ form.reference }}
+            {% for error in form.reference.errors %}
+              <div class="field-errors">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-12">
+            <label class="field-label" for="{{ form.description.id_for_label }}">Description</label>
+            {{ form.description }}
+            {% for error in form.description.errors %}
+              <div class="field-errors">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card p-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
+          <div>
+            <h3 class="h5 fw-bold mb-1">Entry Lines</h3>
+            <p class="journal-note mb-0">Debits must equal credits before the entry can be saved.</p>
+          </div>
+        </div>
+
+        <div class="soft-table">
+          <table class="table align-middle mb-0" id="entryLinesTable">
+            <thead>
+              <tr>
+                <th style="width: 28%;">Account</th>
+                <th style="width: 14%;" class="text-end">Debit</th>
+                <th style="width: 14%;" class="text-end">Credit</th>
+                <th style="width: 28%;">Memo</th>
+                <th style="width: 16%;" class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for line in formset %}
+              <tr class="entry-line-row">
+                {% for hidden in line.hidden_fields %}
+                  {{ hidden }}
+                {% endfor %}
+
+                <td>
+                  {{ line.account }}
+                  {% for error in line.account.errors %}
+                    <div class="field-errors">{{ error }}</div>
+                  {% endfor %}
+                </td>
+
+                <td>
+                  {{ line.debit }}
+                  {% for error in line.debit.errors %}
+                    <div class="field-errors text-end">{{ error }}</div>
+                  {% endfor %}
+                </td>
+
+                <td>
+                  {{ line.credit }}
+                  {% for error in line.credit.errors %}
+                    <div class="field-errors text-end">{{ error }}</div>
+                  {% endfor %}
+                </td>
+
+                <td>
+                  {{ line.memo }}
+                  {% for error in line.memo.errors %}
+                    <div class="field-errors">{{ error }}</div>
+                  {% endfor %}
+                </td>
+
+                <td class="text-end">
+                  {% if line.DELETE %}
+                    <div class="delete-box">{{ line.DELETE }}</div>
+                  {% endif %}
+                  <button type="button" class="btn btn-outline-danger rounded-pill px-3 line-remove-btn">
+                    Remove
+                  </button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="section-card p-4 mb-4">
+        <h3 class="h5 fw-bold mb-3">Entry Summary</h3>
+
+        <div class="summary-box mb-3">
+          <strong>Total Debit</strong>
+          <div class="summary-value" id="totalDebit">0.00</div>
+        </div>
+
+        <div class="summary-box mb-3">
+          <strong>Total Credit</strong>
+          <div class="summary-value" id="totalCredit">0.00</div>
+        </div>
+
+        <div class="summary-box status-unbalanced mb-3" id="statusBox">
+          <strong>Status</strong>
+          <div class="summary-value" id="balanceStatus">Unbalanced</div>
+          <div class="small text-secondary mt-1" id="balanceDiff">Difference: 0.00</div>
+        </div>
+
+        <button type="submit" class="btn btn-dark-pill w-100 mb-2" id="saveEntryBtn">
+          Save Entry
+        </button>
+
+        <a href="{% url 'journal_entry_list' %}" class="btn btn-light-pill w-100">
+          Cancel
+        </a>
+      </div>
+
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const form = document.getElementById("journalEntryForm");
+    const totalDebitEl = document.getElementById("totalDebit");
+    const totalCreditEl = document.getElementById("totalCredit");
+    const statusEl = document.getElementById("balanceStatus");
+    const diffEl = document.getElementById("balanceDiff");
+    const statusBox = document.getElementById("statusBox");
+    const saveBtn = document.getElementById("saveEntryBtn");
+
+    if (!form) return;
+
+    function formatNumber(value) {
+      return Number(value || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function parseAmount(value) {
+      const cleaned = (value || "").replace(/,/g, "").trim();
+      const amount = parseFloat(cleaned);
+      return isNaN(amount) ? 0 : amount;
+    }
+
+    function styleFields() {
+      form.querySelectorAll("input:not([type='hidden']):not([type='checkbox']), textarea, select").forEach((el) => {
+        if (el.tagName === "SELECT") {
+          el.classList.add("form-select", "rounded-4");
+        } else {
+          el.classList.add("form-control", "rounded-4");
+        }
+      });
+
+      form.querySelectorAll("input[name$='-debit'], input[name$='-credit']").forEach((el) => {
+        el.classList.add("text-end");
+        el.setAttribute("placeholder", "0.00");
+      });
+
+      const description = document.getElementById("{{ form.description.id_for_label }}");
+      if (description && description.tagName === "TEXTAREA") {
+        description.rows = 3;
+        description.style.resize = "vertical";
+      }
+
+      form.querySelectorAll("textarea[name$='-memo']").forEach((el) => {
+        el.rows = 1;
+        el.style.minHeight = "42px";
+        el.style.resize = "vertical";
+      });
+    }
+
+    function rowIsRemoved(row) {
+      const deleteInput = row.querySelector("input[type='checkbox'][name$='-DELETE']");
+      return deleteInput && deleteInput.checked;
+    }
+
+    function calculateTotals() {
+      let totalDebit = 0;
+      let totalCredit = 0;
+
+      document.querySelectorAll(".entry-line-row").forEach((row) => {
+        if (rowIsRemoved(row)) return;
+
+        const debitInput = row.querySelector("input[name$='-debit']");
+        const creditInput = row.querySelector("input[name$='-credit']");
+
+        totalDebit += parseAmount(debitInput ? debitInput.value : 0);
+        totalCredit += parseAmount(creditInput ? creditInput.value : 0);
+      });
+
+      const diff = totalDebit - totalCredit;
+      const balanced = totalDebit > 0 && totalCredit > 0 && Math.abs(diff) < 0.0001;
+
+      totalDebitEl.textContent = formatNumber(totalDebit);
+      totalCreditEl.textContent = formatNumber(totalCredit);
+
+      if (balanced) {
+        statusEl.textContent = "Balanced";
+        diffEl.textContent = "Difference: 0.00";
+        statusBox.classList.remove("status-unbalanced");
+        statusBox.classList.add("status-balanced");
+        saveBtn.disabled = false;
+      } else {
+        statusEl.textContent = "Unbalanced";
+        diffEl.textContent = "Difference: " + formatNumber(Math.abs(diff));
+        statusBox.classList.remove("status-balanced");
+        statusBox.classList.add("status-unbalanced");
+        saveBtn.disabled = true;
+      }
+    }
+
+    function wireRemoveButtons() {
+      document.querySelectorAll(".line-remove-btn").forEach((button) => {
+        button.addEventListener("click", function () {
+          const row = button.closest(".entry-line-row");
+          if (!row) return;
+
+          const deleteInput = row.querySelector("input[type='checkbox'][name$='-DELETE']");
+          if (deleteInput) {
+            deleteInput.checked = true;
+          }
+
+          row.style.display = "none";
+          calculateTotals();
+        });
+      });
+    }
+
+    form.addEventListener("input", calculateTotals);
+    form.addEventListener("change", calculateTotals);
+
+    styleFields();
+    wireRemoveButtons();
+    calculateTotals();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "accounting/base.html" %}
+
+{% block title %}Balance Sheet | TechMart Accounting{% endblock %}
+{% block page_kicker %}Reports{% endblock %}
+{% block page_title %}Balance Sheet{% endblock %}
+{% block page_subtitle %}Assets, liabilities, and equity presented in a cleaner, more readable layout.{% endblock %}
+
+{% block content %}
+{% with total_right=total_liab|add:total_equity %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="text-secondary">Assets</div>
+      <div class="fs-2 fw-bold">{{ total_assets|floatformat:2 }}</div>
+      <div class="text-secondary small">Total resources owned</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="stat-card warning">
+      <div class="text-secondary">Liabilities</div>
+      <div class="fs-2 fw-bold">{{ total_liab|floatformat:2 }}</div>
+      <div class="text-secondary small">Outstanding obligations</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="stat-card success">
+      <div class="text-secondary">Equity</div>
+      <div class="fs-2 fw-bold">{{ total_equity|floatformat:2 }}</div>
+      <div class="text-secondary small">Owner's residual interest</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-card p-4">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="h-100 p-4 rounded-4 border">
+        <h3 class="fw-bold mb-3">Assets</h3>
+
+        <div class="soft-table">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Account</th>
+                <th class="text-end">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in assets %}
+              <tr>
+                <td>{{ a.name }}</td>
+                <td class="amount">{{ a.balance|floatformat:2 }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="2" class="text-center text-secondary py-4">No asset accounts found.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr class="table-light fw-bold">
+                <th>Total Assets</th>
+                <th class="text-end">{{ total_assets|floatformat:2 }}</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="h-100 p-4 rounded-4 border">
+        <h3 class="fw-bold mb-3">Liabilities &amp; Equity</h3>
+
+        <div class="soft-table mb-4">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Liabilities</th>
+                <th class="text-end">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in liabilities %}
+              <tr>
+                <td>{{ a.name }}</td>
+                <td class="amount">{{ a.balance|floatformat:2 }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="2" class="text-center text-secondary py-4">No liability accounts found.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr class="table-light fw-bold">
+                <th>Total Liabilities</th>
+                <th class="text-end">{{ total_liab|floatformat:2 }}</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="soft-table">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Equity</th>
+                <th class="text-end">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in equity %}
+              <tr>
+                <td>{{ a.name }}</td>
+                <td class="amount">{{ a.balance|floatformat:2 }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="2" class="text-center text-secondary py-4">No equity accounts found.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr class="table-light fw-bold">
+                <th>Total Equity</th>
+                <th class="text-end">{{ total_equity|floatformat:2 }}</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    {% if total_assets == total_right %}
+      <div class="alert alert-success rounded-4 mb-0">
+        <strong>Balanced:</strong>
+        Assets = Liabilities + Equity
+        <div class="small mt-1">
+          {{ total_assets|floatformat:2 }} = {{ total_liab|floatformat:2 }} + {{ total_equity|floatformat:2 }}
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-danger rounded-4 mb-0">
+        <strong>Not balanced:</strong>
+        Assets do not equal Liabilities + Equity
+        <div class="small mt-1">
+          {{ total_assets|floatformat:2 }} ≠ {{ total_liab|floatformat:2 }} + {{ total_equity|floatformat:2 }}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

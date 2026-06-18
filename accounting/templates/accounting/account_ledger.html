@@ -1,0 +1,99 @@
+{% extends "accounting/base.html" %}
+
+{% block title %}Ledger | {{ account.name }} | TechMart Accounting{% endblock %}
+{% block page_kicker %}Ledger{% endblock %}
+{% block page_title %}{{ account.code }} — {{ account.name }}{% endblock %}
+{% block page_subtitle %}Posted activity for this account, with a running balance.{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'chart_of_accounts' %}" class="btn btn-light-pill">← Back to Accounts</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="text-secondary">Account Type</div>
+      <div class="mt-2">
+        {% if account.account_type == 'A' %}
+          <span class="badge-soft badge-asset">Asset</span>
+        {% elif account.account_type == 'L' %}
+          <span class="badge-soft badge-liability">Liability</span>
+        {% elif account.account_type == 'E' %}
+          <span class="badge-soft badge-equity">Equity</span>
+        {% elif account.account_type == 'R' %}
+          <span class="badge-soft badge-revenue">Revenue</span>
+        {% elif account.account_type == 'X' %}
+          <span class="badge-soft badge-expense">Expense</span>
+        {% endif %}
+      </div>
+      <div class="text-secondary small mt-2">{{ account.get_account_type_display }} account</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="text-secondary">Current Balance</div>
+      <div class="fs-2 fw-bold">{{ account.balance|floatformat:2 }}</div>
+      <div class="text-secondary small">Latest posted balance</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="text-secondary">Posted Entries</div>
+      <div class="fs-2 fw-bold">{{ entry_count }}</div>
+      <div class="text-secondary small">Ledger rows for this account</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-card p-4">
+  <div class="soft-table">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Reference</th>
+          <th>Description</th>
+          <th class="text-end">Debit</th>
+          <th class="text-end">Credit</th>
+          <th class="text-end">Running Balance</th>
+          <th>Memo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in lines %}
+        <tr>
+          <td>{{ line.date }}</td>
+          <td>{{ line.reference|default:"—" }}</td>
+          <td>{{ line.description }}</td>
+          <td class="amount">
+            {% if line.debit %}
+              {{ line.debit|floatformat:2 }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td class="amount">
+            {% if line.credit %}
+              {{ line.credit|floatformat:2 }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td class="amount fw-semibold">{{ line.running_balance|floatformat:2 }}</td>
+          <td>{{ line.memo|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-secondary py-4">
+            No posted ledger activity for this account yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
